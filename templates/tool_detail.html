@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge, condition_badge %}
+{% block title %}{{ tool.name }} — ToolCrib{% endblock %}
+{% block content %}
+<div class="page-head no-print">
+  <a href="{{ url_for('manage_tools') }}" class="muted small">&larr; Back to Tools</a>
+  <h1 style="margin-top:8px;">{{ tool.name }} {{ status_badge(tool.status) }}</h1>
+</div>
+
+<div class="scan-columns">
+  <div class="scan-col no-print">
+    <h3>Details</h3>
+    <p class="book-meta">QR Code: <b><code>{{ tool.qr_code }}</code></b></p>
+    <p class="book-meta">Category: <b>{{ tool.category }}</b></p>
+    <p class="book-meta">Brand / Model: <b>{{ tool.brand or '—' }} / {{ tool.model or '—' }}</b></p>
+    <p class="book-meta">Serial No: <b>{{ tool.serial_no or '—' }}</b></p>
+    <p class="book-meta">Location: <b>{{ tool.location or '—' }}</b></p>
+    <p class="book-meta">Purchased: <b>{{ tool.purchase_date|d }}</b></p>
+    <p class="book-meta">Maintenance interval: <b>{{ tool.maintenance_interval_days }} days</b></p>
+    <p class="book-meta">Last maintained: <b>{{ tool.last_maintained_on|d }}</b></p>
+    <p class="book-meta">Next due: <b>{{ tool.next_maintenance_due|d }}</b>{% if tool.next_maintenance_due and tool.next_maintenance_due < today %} <span class="badge badge-overdue">Overdue</span>{% endif %}</p>
+    <form method="POST" action="{{ url_for('delete_tool', tool_id=tool.id) }}" onsubmit="return confirm('Delete this tool permanently?');" style="margin-top:14px;">
+      <button class="btn btn-small btn-danger-outline">Delete Tool</button>
+    </form>
+  </div>
+
+  <div class="scan-col">
+    <div class="print-area label-card">
+      <div class="label-title">{{ tool.name }}</div>
+      <div id="qrcode"></div>
+      <div class="label-code">{{ tool.qr_code }}</div>
+      <div class="label-sub">{{ tool.location or 'ToolCrib' }}</div>
+    </div>
+    <button class="btn btn-primary btn-block no-print" style="margin-top:14px;" onclick="window.print()">🖨️ Print QR Label</button>
+    <p class="muted small no-print" style="margin-top:8px;">Stick this label on the tool. Scanning it at the crib issues or returns the tool.</p>
+  </div>
+</div>
+
+<div class="no-print">
+<h2 class="section-title">Issue History</h2>
+{% if issues %}
+<div class="table-wrap"><table class="data-table">
+  <thead><tr><th>Employee</th><th>Issued</th><th>Expected Return</th><th>Returned</th><th>Condition</th></tr></thead>
+  <tbody>{% for i in issues %}
+    <tr><td>{{ i.full_name }} <span class="muted small">{{ i.emp_code }}</span></td><td>{{ i.issued_on|dt }}</td><td>{{ i.expected_return|dt }}</td>
+    <td>{% if i.status == 'issued' %}<span class="badge badge-issued">With employee</span>{% if i.late %} <span class="badge badge-overdue">Overdue {{ i.late }}</span>{% endif %}{% else %}{{ i.returned_on|dt }}{% endif %}</td>
+    <td>{{ condition_badge(i.return_condition) }}</td></tr>
+  {% endfor %}</tbody></table></div>
+{% else %}<p class="muted">Never issued yet.</p>{% endif %}
+
+<h2 class="section-title">Maintenance Records</h2>
+{% if records %}
+<div class="table-wrap"><table class="data-table">
+  <thead><tr><th>Type</th><th>Description</th><th>Reported</th><th>Status</th><th>Completed</th></tr></thead>
+  <tbody>{% for m in records %}
+    <tr><td>{{ m.record_type|title }}</td><td>{{ m.description }}</td><td>{{ m.reported_on|d }}</td><td>{{ status_badge(m.status) }}</td><td>{{ m.completed_on|d }}</td></tr>
+  {% endfor %}</tbody></table></div>
+{% else %}<p class="muted">No maintenance records.</p>{% endif %}
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+  new QRCode(document.getElementById("qrcode"), { text: "{{ tool.qr_code }}", width: 170, height: 170, correctLevel: QRCode.CorrectLevel.M });
+</script>
+{% endblock %}

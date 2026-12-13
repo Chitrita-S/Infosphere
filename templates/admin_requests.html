@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}Requests — ToolCrib{% endblock %}
+{% block content %}
+<div class="page-head"><h1>📝 Tool Requests</h1><p>Approve or reject employee requests. Approved tools are issued by scanning their QR code.</p></div>
+
+<h2 class="section-title">Pending Approval ({{ pending|length }})</h2>
+{% if pending %}
+<div class="table-wrap"><table class="data-table">
+  <thead><tr><th>Employee</th><th>Tool</th><th>Purpose</th><th>Return By</th><th>Decision</th></tr></thead>
+  <tbody>{% for r in pending %}
+    <tr>
+      <td><strong>{{ r.full_name }}</strong><div class="muted small">{{ r.emp_code }} · {{ r.department_name or '—' }}</div></td>
+      <td>{{ r.tool_name }}<div class="muted small"><code>{{ r.qr_code }}</code> {{ status_badge(r.tool_status) }}</div></td>
+      <td>{{ r.purpose }}</td><td>{{ r.expected_return|dt }}</td>
+      <td>
+        <div class="decision">
+          <form method="POST" action="{{ url_for('approve_request', req_id=r.id) }}" class="inline-form">
+            <input type="text" name="remarks" placeholder="Remarks (optional)">
+            <button class="btn btn-small btn-primary" type="submit">Approve</button>
+          </form>
+          <form method="POST" action="{{ url_for('reject_request', req_id=r.id) }}" class="inline-form">
+            <input type="text" name="remarks" placeholder="Reason">
+            <button class="btn btn-small btn-danger-outline" type="submit">Reject</button>
+          </form>
+        </div>
+      </td>
+    </tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="muted">No pending requests. 🎉</p>{% endif %}
+
+<h2 class="section-title">Approved — Awaiting Pickup ({{ approved|length }})</h2>
+{% if approved %}
+<div class="table-wrap"><table class="data-table">
+  <thead><tr><th>Employee</th><th>Tool</th><th>Return By</th><th></th></tr></thead>
+  <tbody>{% for r in approved %}
+    <tr><td><strong>{{ r.full_name }}</strong> <span class="muted small">{{ r.emp_code }}</span></td>
+    <td>{{ r.tool_name }} <code>{{ r.qr_code }}</code></td><td>{{ r.expected_return|dt }}</td>
+    <td><a class="btn btn-small btn-primary" href="{{ url_for('scan_tool', code=r.qr_code) }}">Go to Issue</a></td></tr>
+  {% endfor %}</tbody></table></div>
+{% else %}<p class="muted">Nothing waiting for pickup.</p>{% endif %}
+
+<h2 class="section-title">Recently Closed</h2>
+{% if recent %}
+<div class="table-wrap"><table class="data-table">
+  <thead><tr><th>Employee</th><th>Tool</th><th>Status</th><th>Remarks</th></tr></thead>
+  <tbody>{% for r in recent %}
+    <tr><td>{{ r.full_name }}</td><td>{{ r.tool_name }}</td><td>{{ status_badge(r.status) }}</td><td class="muted">{{ r.admin_remarks or '—' }}</td></tr>
+  {% endfor %}</tbody></table></div>
+{% else %}<p class="muted">Nothing yet.</p>{% endif %}
+{% endblock %}

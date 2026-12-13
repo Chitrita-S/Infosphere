@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge, condition_badge %}
+{% block title %}My Tools — ToolCrib{% endblock %}
+{% block content %}
+<div class="page-head"><h1>My Tools</h1><p>Requests, tools you currently hold, and your history.</p></div>
+
+<h2 class="section-title">🕒 My Requests ({{ requests_|length }})</h2>
+{% if requests_ %}
+<div class="table-wrap"><table class="data-table">
+  <thead><tr><th>Tool</th><th>Purpose</th><th>Expected Return</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for r in requests_ %}
+    <tr>
+      <td><strong>{{ r.name }}</strong><div class="muted small"><code>{{ r.qr_code }}</code> · 📍 {{ r.location or 'Crib' }}</div></td>
+      <td>{{ r.purpose }}</td><td>{{ r.expected_return|dt }}</td>
+      <td>{{ status_badge(r.status) }}{% if r.status == 'approved' %}<div class="muted small">Collect at the crib</div>{% endif %}</td>
+      <td><form method="POST" action="{{ url_for('cancel_request', req_id=r.id) }}" onsubmit="return confirm('Cancel this request?');"><button class="btn btn-small btn-danger-outline">Cancel</button></form></td>
+    </tr>
+  {% endfor %}
+  </tbody></table></div>
+{% else %}<p class="muted">No open requests. <a href="{{ url_for('browse_tools') }}">Browse tools →</a></p>{% endif %}
+
+{% for r in rejected %}
+  <p class="muted small" style="margin-top:8px;">❌ Rejected: <b>{{ r.name }}</b> — {{ r.admin_remarks or 'No reason given' }}</p>
+{% endfor %}
+
+<h2 class="section-title">🔨 Tools With Me ({{ issued|length }})</h2>
+{% if issued %}
+<div class="table-wrap"><table class="data-table">
+  <thead><tr><th>Tool</th><th>Issued</th><th>Expected Return</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for i in issued %}
+    <tr><td><strong>{{ i.name }}</strong> <code>{{ i.qr_code }}</code></td><td>{{ i.issued_on|dt }}</td><td>{{ i.expected_return|dt }}</td>
+      <td>{% if i.late %}<span class="badge badge-overdue">Overdue {{ i.late }}</span>{% else %}<span class="badge badge-available">On time</span>{% endif %}</td></tr>
+  {% endfor %}
+  </tbody></table></div>
+{% else %}<p class="muted">No tools currently issued to you.</p>{% endif %}
+
+<h2 class="section-title">📜 History</h2>
+{% if history %}
+<div class="table-wrap"><table class="data-table">
+  <thead><tr><th>Tool</th><th>Issued</th><th>Returned</th><th>Condition</th></tr></thead>
+  <tbody>
+  {% for h in history %}
+    <tr><td>{{ h.name }}</td><td>{{ h.issued_on|dt }}</td><td>{{ h.returned_on|dt }}</td>
+      <td>{{ condition_badge(h.return_condition) }}</td></tr>
+  {% endfor %}
+  </tbody></table></div>
+{% else %}<p class="muted">No return history yet.</p>{% endif %}
+{% endblock %}

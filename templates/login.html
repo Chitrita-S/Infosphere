@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Login — ToolCrib{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h2>Welcome back</h2>
+    <p class="auth-sub">Log in to request tools or manage the crib.</p>
+    <form method="POST" action="{{ url_for('login') }}" class="form">
+      <label>Username</label>
+      <input type="text" name="username" required autofocus placeholder="e.g. rajesh_k">
+      <label>Password</label>
+      <input type="password" name="password" required placeholder="••••••••">
+      <button type="submit" class="btn btn-primary btn-block">Login</button>
+    </form>
+    <p class="auth-footer">New employee? <a href="{{ url_for('register') }}">Sign up</a></p>
+    <p class="auth-hint">Crib admin demo → username: <b>admin</b> · password: <b>admin123</b><br>
+      <small>(run <code>python create_admin.py</code> first to create it)</small></p>
+  </div>
+</div>
+{% endblock %}

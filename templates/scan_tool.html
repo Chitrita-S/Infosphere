@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}Scan QR — ToolCrib{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>📱 Scan Tool QR Code</h1>
+  <p>Scan with the camera or a USB scanner, or type the code, to issue or return a tool.</p>
+</div>
+
+<form method="GET" action="{{ url_for('scan_tool') }}" class="search-bar scan-bar" id="scanForm">
+  <input type="text" name="code" id="codeInput" value="{{ code }}" placeholder="Scan or type QR code (e.g. TL-0001)..." autofocus autocomplete="off">
+  <button type="submit" class="btn btn-primary">Look Up</button>
+  <button type="button" id="cameraToggleBtn" class="btn btn-outline">📷 Scan with Camera</button>
+</form>
+
+<div id="cameraPanel" class="camera-panel" style="display:none;">
+  <div id="reader"></div>
+  <p class="muted small camera-hint">Point the camera at the tool's QR label. It looks up automatically once recognized.</p>
+</div>
+
+{% if tool %}
+<div class="scan-book-card">
+  <div class="tool-cover tool-cover-lg cover-{{ tool.status }}">🔧</div>
+  <div>
+    <h2>{{ tool.name }} {{ status_badge(tool.status) }}</h2>
+    <p class="book-author">{{ tool.brand or '' }} {{ tool.model or '' }} · {{ tool.category }}</p>
+    <p class="book-meta">QR: <code>{{ tool.qr_code }}</code> · 📍 {{ tool.location or 'Crib' }} · Serial: {{ tool.serial_no or '—' }}</p>
+    <a href="{{ url_for('tool_detail', tool_id=tool.id) }}" class="small">View full details →</a>
+  </div>
+</div>
+
+{% if tool.status == 'available' %}
+<div class="scan-columns">
+  <div class="scan-col">
+    <h3>✅ Approved Requests — Issue</h3>
+    {% if approved %}
+      {% for r in approved %}
+      <div class="scan-row">
+        <div><strong>{{ r.full_name }}</strong> <span class="muted small">{{ r.emp_code }}</span>
+          <div class="muted small">{{ r.purpose }} · return by {{ r.expected_return|dt }}</div></div>
+        <form method="POST" action="{{ url_for('issue_approved', req_id=r.id) }}"><button class="btn btn-small btn-primary">Issue Tool</button></form>
+      </div>
+      {% endfor %}
+    {% else %}<p class="muted">No approved requests for this tool.</p>{% endif %}
+  </div>
+  <div class="scan-col">
+    <h3>⚡ Direct Issue (walk-up)</h3>
+    <form method="POST" action="{{ url_for('direct_issue', tool_id=tool.id) }}" class="form">
+      <label>Employee</label>
+      <select name="employee_id" required>
+        <option value="">Select employee</option>
+        {% for e in employees %}<option value="{{ e.id }}">{{ e.full_name }} ({{ e.emp_code }})</option>{% endfor %}
+      </select>
+      <label>Expected Return</label>
+      <input type="datetime-local" name="expected_return" value="{{ default_return }}" required>
+      <button class="btn btn-primary btn-block" type="submit">Issue Directly</button>
+    </form>
+  </div>
+</div>
+
+{% elif tool.status == 'issued' and current_issue %}
+<div class="scan-col" style="max-width:640px;">
+  <h3>🔨 Currently Issued To</h3>
+  <p><strong>{{ current_issue.full_name }}</strong> <span class="muted small">{{ current_issue.emp_code }} · {{ current_issue.phone or '' }}</span></p>
+  <p class="muted small">Issued {{ current_issue.issued_on|dt }} · Expected back {{ current_issue.expected_return|dt }}
+    {% if current_issue.late %}<span class="badge badge-overdue">Overdue {{ current_issue.late }}</span>{% endif %}</p>
+  <form method="POST" action="{{ url_for('return_tool', issue_id=current_issue.id) }}" class="form">
+    <label>Condition on return</label>
+    <select name="condition">
+      <option value="good">✅ Good — return to stock</option>
+      <option value="needs_maintenance">🔧 Needs maintenance</option>
+      <option value="damaged">💥 Damaged</option>
+    </select>
+    <label>Notes (optional)</label>
+    <input type="text" name="notes" placeholder="e.g. Chuck is loose / handle cracked">
+    <button class="btn btn-primary btn-block" type="submit">Accept Return</button>
+  </form>
+</div>
+
+{% else %}
+<div class="empty-state"><div class="empty-icon">🔧</div>
+  <p>This tool is <b>{{ tool.status }}</b> and can't be issued. <a href="{{ url_for('maintenance') }}">Open Maintenance →</a></p></div>
+{% endif %}
+
+{% elif code %}
+<div class="empty-state"><div class="empty-icon">❓</div><p>No tool matches QR code "{{ code }}".</p></div>
+{% else %}
+<div class="empty-state"><div class="empty-icon">📱</div><p>Scan a tool's QR code above to get started.</p></div>
+{% endif %}
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+  const input = document.getElementById('codeInput');
+  const cameraPanel = document.getElementById('cameraPanel');
+  const toggleBtn = document.getElementById('cameraToggleBtn');
+  document.addEventListener('click', (e) => {
+    if (cameraPanel.style.display === 'none' && ['INPUT','SELECT','TEXTAREA','BUTTON','A','OPTION'].indexOf(e.target.tagName) === -1) input.focus();
+  });
+  let html5QrCode = null, cameraRunning = false;
+
+  function onScanSuccess(text) { input.value = text.trim(); stopCamera(); document.getElementById('scanForm').submit(); }
+
+  function startCamera() {
+    cameraPanel.style.display = 'block';
+    toggleBtn.textContent = '⏹ Stop Camera';
+    html5QrCode = new Html5Qrcode("reader", { formatsToSupport: [
+      Html5QrcodeSupportedFormats.QR_CODE, Html5QrcodeSupportedFormats.CODE_128, Html5QrcodeSupportedFormats.CODE_39,
+      Html5QrcodeSupportedFormats.EAN_13, Html5QrcodeSupportedFormats.UPC_A ] });
+    html5QrCode.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 240, height: 240 } }, onScanSuccess, () => {})
+      .then(() => { cameraRunning = true; })
+      .catch((err) => {
+        alert("Couldn't access the camera: " + err + "\nAllow camera permission and open the site via http://localhost or https://.");
+        cameraPanel.style.display = 'none'; toggleBtn.textContent = '📷 Scan with Camera';
+      });
+  }
+  function stopCamera() {
+    if (html5QrCode && cameraRunning) { html5QrCode.stop().then(() => { html5QrCode.clear(); cameraRunning = false; }).catch(() => {}); }
+    cameraPanel.style.display = 'none'; toggleBtn.textContent = '📷 Scan with Camera';
+  }
+  toggleBtn.addEventListener('click', () => { cameraRunning ? stopCamera() : startCamera(); });
+</script>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}Maintenance — ToolCrib{% endblock %}
+{% block content %}
+<div class="page-head"><h1>🔧 Maintenance Tracking</h1><p>Damaged tools, repairs and preventive servicing.</p></div>
+
+<h2 class="section-title">Active Jobs ({{ active|length }})</h2>
+{% if active %}
+<div class="table-wrap"><table class="data-table">
+  <thead><tr><th>Tool</th><th>Type</th><th>Description</th><th>Reported</th><th>Status</th><th>Action</th></tr></thead>
+  <tbody>{% for m in active %}
+    <tr>
+      <td><strong>{{ m.name }}</strong><div class="muted small"><code>{{ m.qr_code }}</code></div></td>
+      <td>{{ m.record_type|title }}</td><td>{{ m.description }}</td><td>{{ m.reported_on|d }}</td><td>{{ status_badge(m.status) }}</td>
+      <td>
+        <div class="decision">
+        {% if m.status == 'open' %}
+          <form method="POST" action="{{ url_for('start_maintenance', rec_id=m.id) }}"><button class="btn btn-small btn-outline">Start Work</button></form>
+        {% endif %}
+          <form method="POST" action="{{ url_for('complete_maintenance', rec_id=m.id) }}" class="inline-form">
+            <input type="number" step="0.01" min="0" name="cost" placeholder="Cost ₹" style="width:90px;">
+            <button class="btn btn-small btn-primary">Complete</button>
+          </form>
+        </div>
+      </td>
+    </tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="muted">No active maintenance jobs.</p>{% endif %}
+
+<div class="scan-columns" style="margin-top:8px;">
+  <div>
+    <h2 class="section-title">⏳ Preventive Maintenance Due (next 14 days)</h2>
+    {% if due_soon %}
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Tool</th><th>Due</th><th></th></tr></thead>
+      <tbody>{% for t in due_soon %}
+        <tr><td><strong>{{ t.name }}</strong><div class="muted small"><code>{{ t.qr_code }}</code> {{ status_badge(t.status) }}</div></td>
+        <td>{{ t.next_maintenance_due|d }}{% if t.next_maintenance_due < today %} <span class="badge badge-overdue">Overdue</span>{% endif %}</td>
+        <td>{% if t.status == 'available' %}
+          <form method="POST" action="{{ url_for('add_maintenance') }}">
+            <input type="hidden" name="tool_id" value="{{ t.id }}"><input type="hidden" name="record_type" value="preventive">
+            <input type="hidden" name="description" value="Scheduled preventive maintenance">
+            <button class="btn btn-small btn-primary">Send for Service</button></form>
+          {% else %}<span class="muted small">In use</span>{% endif %}</td></tr>
+      {% endfor %}</tbody></table></div>
+    {% else %}<p class="muted">Nothing due in the next 14 days.</p>{% endif %}
+  </div>
+  <div class="scan-col">
+    <h3>➕ Log Maintenance / Damage</h3>
+    <form method="POST" action="{{ url_for('add_maintenance') }}" class="form">
+      <label>Tool</label>
+      <select name="tool_id" required><option value="">Select tool</option>
+        {% for t in form_tools %}<option value="{{ t.id }}">{{ t.name }} ({{ t.qr_code }}) — {{ t.status }}</option>{% endfor %}</select>
+      <label>Type</label>
+      <select name="record_type"><option value="preventive">Preventive</option><option value="repair">Repair</option><option value="damage">Damage</option></select>
+      <label>Description</label><input type="text" name="description" required placeholder="What needs to be done?">
+      <label>Target date (optional)</label><input type="date" name="due_date">
+      <button class="btn btn-primary btn-block" type="submit">Create Record</button>
+    </form>
+  </div>
+</div>
+
+<h2 class="section-title">✅ Recently Completed</h2>
+{% if done %}
+<div class="table-wrap"><table class="data-table">
+  <thead><tr><th>Tool</th><th>Type</th><th>Description</th><th>Completed</th><th>Cost</th></tr></thead>
+  <tbody>{% for m in done %}
+    <tr><td>{{ m.name }} <code>{{ m.qr_code }}</code></td><td>{{ m.record_type|title }}</td><td>{{ m.description }}</td><td>{{ m.completed_on|d }}</td><td>{{ '₹' ~ m.cost if m.cost else '—' }}</td></tr>
+  {% endfor %}</tbody></table></div>
+{% else %}<p class="muted">No completed jobs yet.</p>{% endif %}
+{% endblock %}

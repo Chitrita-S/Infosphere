@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Employees — ToolCrib{% endblock %}
+{% block content %}
+<div class="page-head"><h1>👷 Employees</h1><p>Registered employees with their department and tool activity.</p></div>
+<form method="GET" action="{{ url_for('manage_employees') }}" class="search-bar">
+  <input type="text" name="q" value="{{ q }}" placeholder="Search name, email, username or employee ID...">
+  <select name="department"><option value="">All Departments</option>
+    {% for d in departments %}<option value="{{ d.id }}" {{ 'selected' if selected_department|string == d.id|string }}>{{ d.name }}</option>{% endfor %}</select>
+  <button type="submit" class="btn btn-primary">Filter</button>
+  <a href="{{ url_for('departments') }}" class="btn btn-outline">🏢 Departments</a>
+</form>
+<div class="table-wrap"><table class="data-table">
+  <thead><tr><th>Name</th><th>Emp ID</th><th>Department</th><th>Designation</th><th>Email</th><th>Phone</th><th>Tools Held</th><th>Overdue</th><th>Open Req.</th><th></th></tr></thead>
+  <tbody>{% for e in employees %}
+    <tr><td><strong>{{ e.full_name }}</strong><div class="muted small">@{{ e.username }}</div></td><td>{{ e.emp_code or '—' }}</td><td>{{ e.department_name or '—' }}</td>
+    <td>{{ e.designation or '—' }}</td><td>{{ e.email }}</td><td>{{ e.phone or '—' }}</td>
+    <td>{% if e.tools_issued %}<span class="badge badge-issued">{{ e.tools_issued }}</span>{% else %}<span class="muted">0</span>{% endif %}</td>
+    <td>{% if e.overdue %}<span class="badge badge-overdue">{{ e.overdue }}</span>{% else %}<span class="muted">0</span>{% endif %}</td>
+    <td>{% if e.open_requests %}<span class="badge badge-pending">{{ e.open_requests }}</span>{% else %}<span class="muted">0</span>{% endif %}</td>
+    <td><a href="{{ url_for('employee_detail', emp_id=e.id) }}" class="btn btn-small btn-outline">View</a></td></tr>
+  {% else %}<tr><td colspan="10" class="muted">No employees found.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

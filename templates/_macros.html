@@ -1,0 +1,2 @@
+{% macro status_badge(status) %}<span class="badge badge-{{ status }}">{{ status|replace('_',' ')|title }}</span>{% endmacro %}
+{% macro condition_badge(c) %}{% if not c %}—{% elif c == 'good' %}<span class="badge badge-available">Good</span>{% elif c == 'damaged' %}<span class="badge badge-damaged">Damaged</span>{% else %}<span class="badge badge-maintenance">Needs Maintenance</span>{% endif %}{% endmacro %}

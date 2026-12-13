@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}Dashboard — ToolCrib{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Tool Crib Dashboard</h1><p>Live status of every tool in the crib.</p></div>
+
+<div class="stats-grid">
+  <div class="stat-card" style="--accent:#16a34a;"><div class="stat-icon">✅</div><div><div class="stat-value">{{ stats.counts.available }}</div><div class="stat-label">Available</div></div></div>
+  <div class="stat-card" style="--accent:#2563eb;"><div class="stat-icon">🔨</div><div><div class="stat-value">{{ stats.counts.issued }}</div><div class="stat-label">Issued</div></div></div>
+  <div class="stat-card" style="--accent:#dc2626;"><div class="stat-icon">💥</div><div><div class="stat-value">{{ stats.counts.damaged }}</div><div class="stat-label">Damaged</div></div></div>
+  <div class="stat-card" style="--accent:#d97706;"><div class="stat-icon">🔧</div><div><div class="stat-value">{{ stats.counts.maintenance }}</div><div class="stat-label">In Maintenance</div></div></div>
+</div>
+<div class="stats-grid">
+  <div class="stat-card" style="--accent:#b91c1c;"><div class="stat-icon">⏰</div><div><div class="stat-value">{{ stats.overdue }}</div><div class="stat-label">Overdue Returns</div></div></div>
+  <div class="stat-card" style="--accent:#e8590c;"><div class="stat-icon">📝</div><div><div class="stat-value">{{ stats.pending_requests }}</div><div class="stat-label">Pending Requests</div></div></div>
+  <div class="stat-card" style="--accent:#7c3aed;"><div class="stat-icon">🛠️</div><div><div class="stat-value">{{ stats.open_maintenance }}</div><div class="stat-label">Open Maintenance Jobs</div></div></div>
+  <div class="stat-card" style="--accent:#0f766e;"><div class="stat-icon">👷</div><div><div class="stat-value">{{ stats.employees }}</div><div class="stat-label">Employees</div></div></div>
+</div>
+
+<div class="panel">
+  <div class="panel-title">Tool Utilization <span class="muted small">({{ stats.total }} tools total)</span></div>
+  <div class="status-bar">
+    <span style="width:{{ stats.pct.available }}%;background:#16a34a;" title="Available"></span>
+    <span style="width:{{ stats.pct.issued }}%;background:#2563eb;" title="Issued"></span>
+    <span style="width:{{ stats.pct.damaged }}%;background:#dc2626;" title="Damaged"></span>
+    <span style="width:{{ stats.pct.maintenance }}%;background:#d97706;" title="Maintenance"></span>
+  </div>
+  <div class="legend">
+    <span><i style="background:#16a34a"></i>Available {{ stats.pct.available }}%</span>
+    <span><i style="background:#2563eb"></i>Issued {{ stats.pct.issued }}%</span>
+    <span><i style="background:#dc2626"></i>Damaged {{ stats.pct.damaged }}%</span>
+    <span><i style="background:#d97706"></i>Maintenance {{ stats.pct.maintenance }}%</span>
+  </div>
+</div>
+
+<div class="quick-actions" style="margin-top:20px;">
+  <a href="{{ url_for('scan_tool') }}" class="btn btn-primary">📱 Scan QR (Issue / Return)</a>
+  <a href="{{ url_for('add_tool') }}" class="btn btn-outline">➕ Register Tool</a>
+  <a href="{{ url_for('admin_requests') }}" class="btn btn-outline">📝 Review Requests</a>
+  <form method="POST" action="{{ url_for('trigger_reminders') }}" style="display:inline;">
+    <button type="submit" class="btn btn-outline">🔔 Send Email Reminders Now</button>
+  </form>
+</div>
+
+<div class="scan-columns" style="margin-top:8px;">
+  <div>
+    <h2 class="section-title">⏰ Overdue Returns</h2>
+    {% if overdue_list %}
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Tool</th><th>Employee</th><th>Was Due</th><th>Late By</th></tr></thead>
+      <tbody>{% for o in overdue_list %}
+        <tr><td><strong>{{ o.name }}</strong><div class="muted small"><code>{{ o.qr_code }}</code></div></td><td>{{ o.full_name }}<div class="muted small">{{ o.emp_code }}</div></td><td>{{ o.expected_return|dt }}</td><td><span class="badge badge-overdue">{{ o.late }}</span></td></tr>
+      {% endfor %}</tbody></table></div>
+    {% else %}<p class="muted">🎉 No overdue returns.</p>{% endif %}
+  </div>
+  <div>
+    <h2 class="section-title">🔧 Maintenance Due Soon</h2>
+    {% if maint_due %}
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Tool</th><th>Due</th><th>Status</th></tr></thead>
+      <tbody>{% for t in maint_due %}
+        <tr><td><strong>{{ t.name }}</strong><div class="muted small"><code>{{ t.qr_code }}</code></div></td>
+        <td>{{ t.next_maintenance_due|d }}{% if t.next_maintenance_due < today %} <span class="badge badge-overdue">Overdue</span>{% endif %}</td>
+        <td>{{ status_badge(t.status) }}</td></tr>
+      {% endfor %}</tbody></table></div>
+    {% else %}<p class="muted">No maintenance due soon.</p>{% endif %}
+  </div>
+</div>
+
+<h2 class="section-title">Recent Activity</h2>
+{% if recent %}
+<div class="table-wrap"><table class="data-table">
+  <thead><tr><th>Tool</th><th>Employee</th><th>Issued</th><th>Expected Return</th><th>Returned</th><th>Status</th></tr></thead>
+  <tbody>{% for r in recent %}
+    <tr><td>{{ r.name }}</td><td>{{ r.full_name }}</td><td>{{ r.issued_on|dt }}</td><td>{{ r.expected_return|dt }}</td><td>{{ r.returned_on|dt }}</td>
+    <td>{{ status_badge('issued' if r.status == 'issued' else 'returned') }}</td></tr>
+  {% endfor %}</tbody></table></div>
+{% else %}<p class="muted">No activity yet.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Register Tool — ToolCrib{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card auth-card-wide">
+    <h2>➕ Register New Tool</h2>
+    <p class="auth-sub">A unique QR code is generated automatically (or enter your own).</p>
+    <form method="POST" class="form form-grid">
+      <div class="full-span"><label>Tool Name</label><input type="text" name="name" required placeholder="e.g. Torque Wrench 10-100 Nm"></div>
+      <div><label>Category</label><input type="text" name="category" list="cats" placeholder="e.g. Measuring"><datalist id="cats">{% for c in categories %}<option value="{{ c.category }}">{% endfor %}</datalist></div>
+      <div><label>Brand</label><input type="text" name="brand" placeholder="e.g. Mitutoyo"></div>
+      <div><label>Model</label><input type="text" name="model" placeholder="e.g. 500-196-30"></div>
+      <div><label>Serial No.</label><input type="text" name="serial_no" placeholder="e.g. SN-VC-2001"></div>
+      <div><label>Storage Location</label><input type="text" name="location" placeholder="e.g. Rack B1"></div>
+      <div><label>Purchase Date</label><input type="date" name="purchase_date"></div>
+      <div><label>Maintenance Every (days) <small>0 = none</small></label><input type="number" name="maintenance_interval_days" value="90" min="0"></div>
+      <div><label>QR Code <small>(blank = auto TL-0001…)</small></label><input type="text" name="qr_code" placeholder="auto-generated"></div>
+      <button type="submit" class="btn btn-primary btn-block full-span">Register Tool</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}My Dashboard — ToolCrib{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Hi {{ current_user.full_name.split(' ')[0] }} 👷</h1>
+  <p>Here's your tool crib activity.</p>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card" style="--accent:#16a34a;"><div class="stat-icon">🧰</div><div><div class="stat-value">{{ stats.available }}</div><div class="stat-label">Tools Available</div></div></div>
+  <div class="stat-card" style="--accent:#2563eb;"><div class="stat-icon">🔨</div><div><div class="stat-value">{{ stats.my_issued }}</div><div class="stat-label">Tools With Me</div></div></div>
+  <div class="stat-card" style="--accent:#e8590c;"><div class="stat-icon">🕒</div><div><div class="stat-value">{{ stats.my_requests }}</div><div class="stat-label">Open Requests</div></div></div>
+  <div class="stat-card" style="--accent:#dc2626;"><div class="stat-icon">⚠️</div><div><div class="stat-value">{{ stats.my_overdue }}</div><div class="stat-label">Overdue</div></div></div>
+</div>
+
+<div class="quick-actions">
+  <a href="{{ url_for('browse_tools') }}" class="btn btn-primary">🔍 Browse & Request Tools</a>
+  <a href="{{ url_for('my_tools') }}" class="btn btn-outline">📋 My Requests & History</a>
+</div>
+
+<h2 class="section-title">Tools Currently With Me</h2>
+{% if issued %}
+<div class="table-wrap"><table class="data-table">
+  <thead><tr><th>Tool</th><th>QR Code</th><th>Issued</th><th>Expected Return</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for i in issued %}
+    <tr>
+      <td><strong>{{ i.name }}</strong></td><td><code>{{ i.qr_code }}</code></td>
+      <td>{{ i.issued_on|dt }}</td><td>{{ i.expected_return|dt }}</td>
+      <td>{% if i.late %}<span class="badge badge-overdue">Overdue {{ i.late }}</span>{% else %}<span class="badge badge-available">On time</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody></table></div>
+{% else %}<p class="muted">You have no tools issued right now.</p>{% endif %}
+{% endblock %}

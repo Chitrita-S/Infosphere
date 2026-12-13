@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Employee Sign Up — ToolCrib{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card auth-card-wide">
+    <h2>Create your employee account</h2>
+    <p class="auth-sub">Register to request tools from the crib.</p>
+    <form method="POST" action="{{ url_for('register') }}" class="form form-grid">
+      <div><label>Full Name</label><input type="text" name="full_name" required placeholder="Rajesh Kumar"></div>
+      <div><label>Employee ID</label><input type="text" name="emp_code" required placeholder="EMP1042"></div>
+      <div>
+        <label>Department</label>
+        <select name="department_id" required>
+          <option value="">Select department</option>
+          {% for d in departments %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div><label>Designation</label><input type="text" name="designation" placeholder="CNC Operator"></div>
+      <div><label>Email</label><input type="email" name="email" required placeholder="rajesh@company.com"></div>
+      <div><label>Phone</label><input type="text" name="phone" placeholder="98765 43210"></div>
+      <div><label>Username</label><input type="text" name="username" required placeholder="rajesh_k"></div>
+      <div><label>Password</label><input type="password" name="password" required placeholder="••••••••"></div>
+      <button type="submit" class="btn btn-primary btn-block full-span">Create Account</button>
+    </form>
+    <p class="auth-footer">Already registered? <a href="{{ url_for('login') }}">Login</a></p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}Tools — ToolCrib{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Tool Register</h1><p>Every tool in the crib with its QR code and status.</p></div>
+<form method="GET" action="{{ url_for('manage_tools') }}" class="search-bar">
+  <input type="text" name="q" value="{{ q }}" placeholder="Search name, brand, model, serial or QR code...">
+  <select name="status"><option value="">Any Status</option>
+    {% for s in ['available','issued','damaged','maintenance'] %}<option value="{{ s }}" {{ 'selected' if s == selected_status }}>{{ s|title }}</option>{% endfor %}
+  </select>
+  <button type="submit" class="btn btn-primary">Filter</button>
+  <a href="{{ url_for('add_tool') }}" class="btn btn-outline">➕ Register Tool</a>
+</form>
+<div class="table-wrap"><table class="data-table">
+  <thead><tr><th>QR Code</th><th>Tool</th><th>Category</th><th>Location</th><th>Status</th><th>Next Maintenance</th><th></th></tr></thead>
+  <tbody>
+  {% for t in tools %}
+    <tr>
+      <td><code>{{ t.qr_code }}</code></td>
+      <td><strong>{{ t.name }}</strong><div class="muted small">{{ t.brand or '' }} {{ t.model or '' }}</div></td>
+      <td>{{ t.category }}</td><td>{{ t.location or '—' }}</td><td>{{ status_badge(t.status) }}</td>
+      <td>{% if t.next_maintenance_due %}{{ t.next_maintenance_due|d }}{% if t.next_maintenance_due < today %} <span class="badge badge-overdue">Overdue</span>{% endif %}{% else %}<span class="muted">—</span>{% endif %}</td>
+      <td><a href="{{ url_for('tool_detail', tool_id=t.id) }}" class="btn btn-small btn-outline">View / QR</a></td>
+    </tr>
+  {% else %}<tr><td colspan="7" class="muted">No tools found.</td></tr>{% endfor %}
+  </tbody></table></div>
+{% endblock %}

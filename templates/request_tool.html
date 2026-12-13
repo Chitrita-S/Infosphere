@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Request Tool — ToolCrib{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card auth-card-wide">
+    <h2>🔧 Request: {{ tool.name }}</h2>
+    <p class="auth-sub">{{ tool.brand or '' }} {{ tool.model or '' }} · {{ tool.category }} · 📍 {{ tool.location or 'Crib' }} · <code>{{ tool.qr_code }}</code></p>
+    <form method="POST" class="form">
+      <label>Purpose / Job</label>
+      <textarea name="purpose" rows="3" required placeholder="e.g. Torque tightening on Line 2 gearbox assembly"></textarea>
+      <label>Expected Return (date & time)</label>
+      <input type="datetime-local" name="expected_return" value="{{ default_return }}" required>
+      <button type="submit" class="btn btn-primary btn-block">Send Request</button>
+      <a href="{{ url_for('browse_tools') }}" class="btn btn-outline btn-block" style="margin-top:10px;">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

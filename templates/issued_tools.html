@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Issued Tools — ToolCrib{% endblock %}
+{% block content %}
+<div class="page-head"><h1>🔨 Issued Tools</h1>
+  <p>{{ rows|length }} tool(s) out of the crib · <strong>{{ overdue_count }}</strong> overdue.</p></div>
+{% if rows %}
+<div class="table-wrap"><table class="data-table">
+  <thead><tr><th>Tool</th><th>Employee</th><th>Department</th><th>Issued</th><th>Expected Return</th><th>Status</th><th></th></tr></thead>
+  <tbody>{% for r in rows %}
+    <tr>
+      <td><strong>{{ r.name }}</strong><div class="muted small"><code>{{ r.qr_code }}</code></div></td>
+      <td>{{ r.full_name }}<div class="muted small">{{ r.emp_code }}</div></td><td>{{ r.department_name or '—' }}</td>
+      <td>{{ r.issued_on|dt }}</td><td>{{ r.expected_return|dt }}</td>
+      <td>{% if r.late %}<span class="badge badge-overdue">Overdue {{ r.late }}</span>{% else %}<span class="badge badge-available">On time</span>{% endif %}</td>
+      <td><a href="{{ url_for('scan_tool', code=r.qr_code) }}" class="btn btn-small btn-outline">Return</a></td>
+    </tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="empty-state"><div class="empty-icon">🧰</div><p>Every tool is back in the crib.</p></div>{% endif %}
+{% endblock %}

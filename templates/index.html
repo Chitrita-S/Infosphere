@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}ToolCrib — Manufacturing Tool Crib Management{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-text">
+    <span class="hero-badge">🏭 Built for Manufacturing Floors</span>
+    <h1>Every tool <span class="highlight">tracked</span>. Every return <span class="highlight">accounted for</span>.</h1>
+    <p>Register tools with QR codes, approve employee requests, issue and return by scanning, and get automatic alerts for overdue returns and maintenance — all from one dashboard.</p>
+    <div class="hero-actions">
+      <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg">Login</a>
+      <a href="{{ url_for('register') }}" class="btn btn-outline btn-lg">Employee Sign Up</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="floating-card card-1">📱 QR scanned</div>
+    <div class="floating-card card-2">✅ Returned in good condition</div>
+    <div class="floating-card card-3">🔧 Maintenance due</div>
+    <div class="hero-stack">
+      <div class="stack-book" style="--c:#e8590c;"></div>
+      <div class="stack-book" style="--c:#374151;"></div>
+      <div class="stack-book" style="--c:#f59e0b;"></div>
+      <div class="stack-book" style="--c:#0f766e;"></div>
+    </div>
+  </div>
+</section>
+
+<section class="features">
+  <div class="feature-card"><div class="feature-icon">🏷️</div><h3>Tool Registration</h3><p>Register every tool with brand, model, serial number, rack location and its own QR label.</p></div>
+  <div class="feature-card"><div class="feature-icon">👷</div><h3>Employees & Departments</h3><p>Maintain employee and department records so every issue is traceable to a person.</p></div>
+  <div class="feature-card"><div class="feature-icon">✅</div><h3>Request & Approval</h3><p>Employees request tools online; the crib approves, then issues them with a QR scan.</p></div>
+  <div class="feature-card"><div class="feature-icon">⏱️</div><h3>Return Monitoring</h3><p>Expected vs actual return is tracked, with overdue tools flagged instantly.</p></div>
+  <div class="feature-card"><div class="feature-icon">🔧</div><h3>Maintenance Tracking</h3><p>Damaged tools are logged on return; preventive maintenance schedules keep tools healthy.</p></div>
+  <div class="feature-card"><div class="feature-icon">📧</div><h3>Auto Notifications</h3><p>Email reminders for overdue returns and upcoming maintenance, sent automatically.</p></div>
+</section>
+
+<section class="industries">
+  <h3>Built for</h3>
+  <div class="chips">
+    <span class="chip">🚗 Automobile</span><span class="chip">🧵 Textile</span><span class="chip">💡 Electronics</span>
+    <span class="chip">⚙️ CNC & Engineering</span><span class="chip">🏗️ Heavy Machinery</span>
+  </div>
+</section>
+{% endblock %}
